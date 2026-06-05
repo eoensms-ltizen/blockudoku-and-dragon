@@ -32,5 +32,5 @@ if (-not (Test-AdminServer)) {
   }
 }
 
-Start-Process -FilePath "cmd.exe" -ArgumentList "/c", "start", "", $adminUrl -WindowStyle Hidden
+Start-Process -FilePath "explorer.exe" -ArgumentList $adminUrl
 Write-Host "Admin opened: $adminUrl"
