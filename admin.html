@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blockudoku Admin</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="admin-shell">
+      <header class="admin-header">
+        <div>
+          <span class="eyebrow">Admin</span>
+          <h1>블록도쿠 전투 관리</h1>
+        </div>
+        <a class="admin-link" href="/">게임으로</a>
+      </header>
+
+      <nav class="admin-tabs" aria-label="admin tabs">
+        <button class="admin-tab active" data-tab="shapes" type="button">도형</button>
+        <button class="admin-tab" data-tab="balance" type="button">난이도/밸런스</button>
+        <button class="admin-tab" data-tab="characters" type="button">캐릭터</button>
+        <button class="admin-tab" data-tab="layout" type="button">Layout</button>
+      </nav>
+
+      <section id="shapesTab" class="admin-panel active">
+        <div class="admin-workbench">
+          <div class="shape-editor">
+            <div class="editor-top">
+              <label>
+                <span class="eyebrow">Name</span>
+                <input id="shapeName" class="admin-input" type="text" maxlength="48" value="새 도형" />
+              </label>
+              <button id="clearShapeButton" class="admin-button secondary" type="button">비우기</button>
+            </div>
+            <div id="shapeCanvas" class="shape-canvas" aria-label="shape editor"></div>
+            <div class="editor-actions">
+              <button id="saveShapeButton" class="admin-button" type="button">새로 저장</button>
+              <button id="updateShapeButton" class="admin-button secondary" type="button" disabled>선택 도형 수정</button>
+            </div>
+            <p id="adminStatus" class="admin-status">5x5 격자를 눌러 도형을 찍어주세요.</p>
+          </div>
+
+          <div class="shape-library">
+            <div class="library-top">
+              <div>
+                <span class="eyebrow">Library</span>
+                <h2>저장된 도형</h2>
+              </div>
+              <span id="shapeCount" class="combo-badge">0 shapes</span>
+            </div>
+            <div id="shapeList" class="shape-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="balanceTab" class="admin-panel">
+        <form id="balanceForm" class="balance-form">
+          <div class="balance-section">
+            <div>
+              <span class="eyebrow">Piece Generator</span>
+              <h2>조각 생성 난이도</h2>
+            </div>
+            <div class="balance-grid">
+              <label><span>후보 샘플 수</span><input name="generatorCandidates" type="number" min="4" max="120" /></label>
+              <label><span>경로 배치 수</span><input name="pathPlacementLimit" type="number" min="2" max="24" /></label>
+              <label><span>경로 탐색 예산</span><input name="pathNodeBudget" type="number" min="20" max="1200" /></label>
+              <label><span>너무 쉬움 감점</span><input name="easyPenalty" type="number" min="0" /></label>
+              <label><span>위험 구제 보너스</span><input name="rescueBonus" type="number" min="0" /></label>
+              <label><span>큰 조각 안전 보너스</span><input name="largePieceSafeBonus" type="number" min="0" /></label>
+              <label><span>큰 조각 위험 감점</span><input name="largePieceDangerPenalty" type="number" min="0" /></label>
+            </div>
+          </div>
+
+          <div class="balance-section">
+            <div>
+              <span class="eyebrow">Battle</span>
+              <h2>데미지와 점수</h2>
+            </div>
+            <div class="balance-grid">
+              <label><span>콤보 없음 데미지</span><input name="pokeDamage" type="number" min="0" /></label>
+              <label><span>칸당 데미지</span><input name="blockDamage" type="number" min="0" /></label>
+              <label><span>콤보당 데미지</span><input name="comboDamage" type="number" min="0" /></label>
+              <label><span>콤보 보너스 계수</span><input name="comboBonus" type="number" min="0" /></label>
+              <label><span>칸당 점수</span><input name="scorePerBlock" type="number" min="0" /></label>
+              <label><span>콤보당 점수</span><input name="scorePerCombo" type="number" min="0" /></label>
+              <label><span>콤보 없음 점수</span><input name="noComboScore" type="number" min="0" /></label>
+              <label><span>몬스터 처치 점수</span><input name="monsterKillScore" type="number" min="0" /></label>
+            </div>
+          </div>
+
+          <div class="balance-section">
+            <div>
+              <span class="eyebrow">Enemy</span>
+              <h2>몬스터 난이도</h2>
+            </div>
+            <div class="balance-grid">
+              <label><span>기본 공격 데미지</span><input name="enemyDamage" type="number" min="0" /></label>
+              <label><span>Floor당 HP 증가</span><input name="floorHpGrowth" type="number" min="0" /></label>
+            </div>
+          </div>
+
+          <div class="editor-actions">
+            <button class="admin-button" type="submit">밸런스 저장</button>
+            <button id="reloadBalanceButton" class="admin-button secondary" type="button">다시 불러오기</button>
+          </div>
+          <p id="balanceStatus" class="admin-status">저장값은 게임을 새로 시작하면 반영됩니다.</p>
+        </form>
+      </section>
+
+      <section id="charactersTab" class="admin-panel">
+        <section class="character-db-panel">
+          <div class="library-top">
+            <div>
+              <span class="eyebrow">Character DB</span>
+              <h2>캐릭터 리스트</h2>
+            </div>
+            <span id="characterCount" class="combo-badge">0 characters</span>
+          </div>
+          <div class="character-table-wrap">
+            <table class="character-table">
+              <thead>
+                <tr>
+                  <th>사용</th>
+                  <th>이름</th>
+                  <th>역할</th>
+                  <th>HP</th>
+                  <th>턴</th>
+                  <th>모션</th>
+                  <th>이미지</th>
+                  <th>관리</th>
+                </tr>
+              </thead>
+              <tbody id="characterTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="character-workbench">
+          <form id="characterForm" class="character-editor">
+            <div class="library-top">
+              <div>
+                <span class="eyebrow">Character Lab</span>
+                <h2>테스트 캐릭터 제작</h2>
+              </div>
+              <button id="newCharacterButton" class="admin-button secondary" type="button">새 캐릭터</button>
+            </div>
+
+            <div class="character-grid">
+              <label><span>이름</span><input name="name" class="admin-input" type="text" value="Flame Dragon Test" maxlength="64" /></label>
+              <label><span>역할</span><select name="role" class="admin-input"><option value="monster">Monster</option><option value="player">Player</option></select></label>
+              <label><span>HP</span><input name="hp" class="admin-input" type="number" min="1" value="1200" /></label>
+              <label><span>공격 턴</span><input name="turns" class="admin-input" type="number" min="1" value="3" /></label>
+              <label><span>테마 A</span><input name="themeA" class="admin-input" type="color" value="#ff6540" /></label>
+              <label><span>테마 B</span><input name="themeB" class="admin-input" type="color" value="#7fd0ff" /></label>
+              <label class="character-check"><input name="active" type="checkbox" /> <span>게임에 사용</span></label>
+            </div>
+
+            <div class="asset-copy-box">
+              <label>
+                <span>원본 이미지 경로</span>
+                <input id="sourceImagePath" class="admin-input" type="text" value="F:\Projects\BlockdocuAndDragon\Player_3x4_Idle.png" />
+              </label>
+              <div class="asset-copy-actions">
+                <button id="copyAssetButton" class="admin-button secondary" type="button">프로젝트로 복사</button>
+              </div>
+            </div>
+
+            <label>
+              <span class="character-label">스프라이트 이미지 URL</span>
+              <input name="imageUrl" class="admin-input" type="text" value="assets/monsters/sprite_sheet_256x197_monster_fire.png" />
+            </label>
+
+            <section class="sprite-lab">
+              <div class="library-top">
+                <div>
+                  <span class="eyebrow">Sprite Sheet Tester</span>
+                  <h3>스프라이트 시트 테스트</h3>
+                </div>
+                <button id="refreshAssetsButton" class="admin-button tiny secondary" type="button">이미지 새로고침</button>
+              </div>
+              <div class="asset-picker">
+                <label>
+                  <span>프로젝트 이미지 URL</span>
+                  <select id="assetSelect" class="admin-input"></select>
+                </label>
+                <button id="useAssetButton" class="admin-button secondary" type="button">시트로 사용</button>
+              </div>
+              <div id="assetList" class="asset-list"></div>
+              <div id="sheetMeta" class="sheet-meta">
+                <div><span>Image</span><strong id="sheetImageSize">-</strong></div>
+                <div><span>Grid</span><strong id="sheetGridSize">-</strong></div>
+                <div><span>Frame</span><strong id="sheetFrameSize">-</strong></div>
+                <div><span>Current</span><strong id="sheetCurrentFrame">0 / 0</strong></div>
+              </div>
+              <div class="sprite-lab-grid">
+                <label><span>Cols</span><input id="labColumns" class="admin-input" type="number" min="1" value="8" /></label>
+                <label><span>Rows</span><input id="labRows" class="admin-input" type="number" min="1" value="8" /></label>
+                <label><span>Frames</span><input id="labFrames" class="admin-input" type="number" min="1" value="61" /></label>
+                <label><span>Start</span><input id="labStartFrame" class="admin-input" type="number" min="0" value="0" /></label>
+                <label><span>ms</span><input id="labFrameMs" class="admin-input" type="number" min="24" value="70" /></label>
+                <label><span>Mode</span><select id="labMode" class="admin-input"><option value="pingpong">Pingpong</option><option value="once">Once</option></select></label>
+                <label><span>Frame W</span><input id="labFrameWidth" class="admin-input" type="number" min="1" step="0.01" value="256" /></label>
+                <label><span>Frame H</span><input id="labFrameHeight" class="admin-input" type="number" min="1" step="0.01" value="197" /></label>
+                <label><span>Scale</span><input id="labScale" class="admin-input" type="number" min="0.1" max="5" step="0.1" value="1" /></label>
+                <label><span>X</span><input id="labOffsetX" class="admin-input" type="number" value="0" /></label>
+                <label><span>Y</span><input id="labOffsetY" class="admin-input" type="number" value="0" /></label>
+              </div>
+              <div id="frameStrip" class="frame-strip" aria-label="sprite frames"></div>
+              <div class="state-map-actions">
+                <button id="applyIdleButton" class="admin-button secondary" type="button">Idle에 적용</button>
+                <button id="applyAttackButton" class="admin-button secondary" type="button">Attack에 적용</button>
+                <button id="applyDamageButton" class="admin-button secondary" type="button">Damage에 적용</button>
+              </div>
+              <p id="spriteLabStatus" class="admin-status">이미지를 고르고 프레임 값을 맞춘 뒤 상태 모션에 적용하세요.</p>
+            </section>
+
+            <div class="animation-toolbar">
+              <div>
+                <span class="eyebrow">Animations</span>
+                <h3>모션 설정</h3>
+              </div>
+              <button id="addAnimationButton" class="admin-button secondary" type="button">모션 추가</button>
+            </div>
+            <div id="animationRows" class="animation-rows"></div>
+
+            <div class="editor-actions">
+              <button class="admin-button" type="submit">캐릭터 저장</button>
+              <button id="updateCharacterButton" class="admin-button secondary" type="button" disabled>선택 캐릭터 수정</button>
+            </div>
+            <p id="characterStatus" class="admin-status">Idle, Damage, Death 같은 모션을 설정하고 바로 프리뷰할 수 있습니다.</p>
+          </form>
+
+          <aside class="character-preview-panel">
+            <div class="library-top">
+              <div>
+                <span class="eyebrow">Preview</span>
+                <h2>스프라이트 테스트</h2>
+              </div>
+              <select id="previewAnimationSelect" class="admin-input compact"></select>
+            </div>
+            <div id="characterPreviewStage" class="character-preview-stage">
+              <span id="characterPreviewSprite" class="character-preview-sprite"></span>
+            </div>
+            <div id="characterList" class="character-list"></div>
+          </aside>
+        </div>
+      </section>
+      <section id="layoutTab" class="admin-panel">
+        <form id="layoutForm" class="layout-form">
+          <div class="balance-section">
+            <div>
+              <span class="eyebrow">Layout Tool</span>
+              <h2>배치/스케일 조정</h2>
+            </div>
+            <div id="layoutRows" class="layout-rows"></div>
+          </div>
+          <div class="editor-actions">
+            <button class="admin-button" type="submit">Layout 저장</button>
+            <button id="reloadLayoutButton" class="admin-button secondary" type="button">다시 불러오기</button>
+            <button id="resetLayoutButton" class="admin-button secondary" type="button">초기화</button>
+          </div>
+          <p id="layoutStatus" class="admin-status">플레이어, 몬스터, 보드, 블록 트레이의 위치와 스케일을 조정합니다.</p>
+        </form>
+      </section>
+    </main>
+
+    <script src="admin.js"></script>
+  </body>
+</html>

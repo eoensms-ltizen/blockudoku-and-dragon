@@ -1,0 +1,20 @@
+# Build output
+dist/
+.deploy-pages/
+
+# Local logs and generated archives
+*.log
+*.zip
+
+# Dependencies and tool caches
+node_modules/
+.cache/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Local environment files
+.env
+.env.*
